@@ -3,6 +3,7 @@ import csv
 from typing import List
 
 
+
 class BaseReport(ABC):
     @abstractmethod
     def generate(self, file_paths: List[str]) -> str:
@@ -50,6 +51,7 @@ class AverageRatingReport(BaseReport):
 
         return avg_ratings
     
+    
 
 class ReportRegistry:
     def __init__(self):
@@ -65,3 +67,9 @@ class ReportRegistry:
     
     def list_reports(self) -> List[str]:
         return list(self._reports.keys())
+    
+
+def setup_reports():
+    registry = ReportRegistry()
+    registry.register(AverageRatingReport())
+    return registry
