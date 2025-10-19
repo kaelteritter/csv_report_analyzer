@@ -21,10 +21,15 @@ class AverageRatingReport(BaseReport):
     def name(self):
         return 'average-rating'
     
-    def generate(self, file_paths: list[str]) -> dict[str, float]:
+    def generate(self, file_paths: list[str]) -> list[tuple[str, str]]:
         brands_ratings = self.collect_ratings(file_paths)
         brands_avg_rating = self.calculate_avg_rating(brands_ratings)
-        return brands_avg_rating
+        sorted_brands_avg_rating = list(sorted(
+            brands_avg_rating.items(),
+            key=lambda x: float(x[1]),
+            reverse=True
+        ))
+        return sorted_brands_avg_rating
     
     def collect_ratings(self, file_paths: list[str]) -> dict[str, list[float]]:
         brands_ratings = {}
