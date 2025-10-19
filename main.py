@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 import argparse
 import csv
+import logging
 from typing import List
 
 from tabulate import tabulate
@@ -38,12 +39,17 @@ class AverageRatingReport(BaseReport):
     def collect_ratings(self, file_paths: list[str]) -> dict[str, list[float]]:
         brands_ratings = {}
         for file_path in file_paths:
-            with open(file_path, 'r', encoding='utf-8') as csvfile:
-                reader = csv.DictReader(csvfile)
-                for row in reader:
-                    brand = row['brand']
-                    rating = float(row['rating'])
-                    brands_ratings.setdefault(brand, []).append(rating)
+            try:
+                with open(file_path, 'r', encoding='utf-8') as csvfile:
+                    reader = csv.DictReader(csvfile)
+                    for row in reader:
+                        brand = row['brand']
+                        rating = float(row['rating'])
+                        brands_ratings.setdefault(brand, []).append(rating)
+            except FileNotFoundError:
+                logging.warning(f"Файл не найден: {file_path}")
+            except Exception as e:
+                logging.error(f"Ошибка при чтении {file_path}: {e}")
         return brands_ratings
     
     def calculate_avg_rating(self, brands_ratings: dict[str, list[float]]) -> dict[str, float]:
@@ -53,6 +59,10 @@ class AverageRatingReport(BaseReport):
             avg_ratings[brand] = f"{avg:.2f}"
 
         return avg_ratings
+    
+    def format_report(self, data: list[tuple[str, str]]) -> str:
+        output = [(i, brand, rating) for i, (brand, rating) in enumerate(data, 1)]
+        print(tabulate(output, headers=['', 'Brand', 'Rating'], tablefmt="psql"))
     
 
 class ReportRegistry:
@@ -91,9 +101,9 @@ def main():
 
     report_generator = registry.get_report(args.report)
     report = report_generator.generate(args.files)
+    report_generator.format_report(report)
 
-    output = [(i, brand, rating) for i, (brand, rating) in enumerate(report, 1)]
-    print(tabulate(output, headers=['', 'Brand', 'Rating'], tablefmt="psql"))
+
 
 
 if __name__ == '__main__':
