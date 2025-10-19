@@ -1,0 +1,44 @@
+from pathlib import Path
+import pytest
+
+from main import AverageRatingReport
+
+
+class TestAverageRatingReport:
+    @pytest.fixture(autouse=True)
+    def setup(self):
+        self.report = AverageRatingReport()
+
+    @pytest.fixture
+    def get_reports(self, tmp_path):
+        reports = []
+        path1: Path = tmp_path / "report1.csv"
+        path1.write_text(
+            "name,brand,price,rating\n"
+            "iphone 15 pro,apple,999,4.9\n"
+            "galaxy s23 ultra,samsung,1199,4.8\n"
+            "redmi note 12,xiaomi,199,4.6\n"
+        )
+        path2: Path = tmp_path / "report2.csv"
+        path2.write_text(
+            "name,brand,price,rating\n"
+            "poco x5 pro,xiaomi,299,4.4\n"
+            "iphone se,apple,429,4.1\n"
+            "galaxy z flip 5,samsung,999,4.6\n"
+            "redmi 10c,xiaomi,149,4.1\n"
+            "iphone 13 mini,apple,599,4.5\n"
+        )
+        reports.append(path1)
+        reports.append(path2)
+        return reports
+    
+    def test_name(self):
+        assert self.report.name == 'average-rating'
+
+    def test_collect_ratings(self, get_reports):
+        expected = {
+            "apple": [4.9, 4.1, 4.5],
+            "samsung": [4.8, 4.6],
+            "xiaomi": [4.6, 4.4, 4.1],
+        }
+        assert self.report.collect_ratings([str(report) for report in get_reports]) == expected
