@@ -42,3 +42,18 @@ class TestAverageRatingReport:
             "xiaomi": [4.6, 4.4, 4.1],
         }
         assert self.report.collect_ratings([str(report) for report in get_reports]) == expected
+
+    def test_calculate_avg_rating(self):
+        brands_ratings = {
+            "BMW": [4.3, 4.8, 4.2],
+            "Mercedes": [4.5, 4.5],
+            "Audi": [5.0, 4.9, 4.8],
+        }
+        expected = {
+            "BMW": '4.43',
+            "Mercedes": '4.50',
+            "Audi": '4.90',
+        }
+        assert self.report.calculate_avg_rating(brands_ratings) == expected
+
+    
