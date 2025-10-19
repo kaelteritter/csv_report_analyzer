@@ -76,8 +76,7 @@ def setup_reports():
     registry.register(AverageRatingReport())
     return registry
 
-def parse_arguments():
-    registry = setup_reports()
+def parse_arguments(registry):
     parser = argparse.ArgumentParser()
     parser.add_argument('--files', nargs='+', required=True, help='CSV файлы для обработки')
     parser.add_argument('--report', required=True, choices=registry.list_reports(), 
@@ -86,8 +85,9 @@ def parse_arguments():
     return parser.parse_args()
 
 def main():
-    args = parse_arguments()
     registry = setup_reports()
+    args = parse_arguments(registry)
+    
 
     report_generator = registry.get_report(args.report)
     report = report_generator.generate(args.files)
