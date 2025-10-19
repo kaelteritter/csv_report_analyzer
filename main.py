@@ -95,4 +95,6 @@ def main():
     output = [(i, brand, rating) for i, (brand, rating) in enumerate(report, 1)]
     print(tabulate(output, headers=['', 'Brand', 'Rating'], tablefmt="psql"))
 
-main()
+
+if __name__ == '__main__':
+    main()
