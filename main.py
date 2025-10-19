@@ -49,3 +49,19 @@ class AverageRatingReport(BaseReport):
             avg_ratings[brand] = f"{avg:.2f}"
 
         return avg_ratings
+    
+
+class ReportRegistry:
+    def __init__(self):
+        self._reports = {}
+    
+    def register(self, report: BaseReport):
+        self._reports[report.name] = report
+    
+    def get_report(self, name: str) -> BaseReport:
+        if name not in self._reports:
+            raise ValueError(f"Unknown report: {name}")
+        return self._reports[name]
+    
+    def list_reports(self) -> List[str]:
+        return list(self._reports.keys())
