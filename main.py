@@ -1,6 +1,9 @@
 from abc import ABC, abstractmethod
+import argparse
 import csv
 from typing import List
+
+from tabulate import tabulate
 
 
 
@@ -51,7 +54,6 @@ class AverageRatingReport(BaseReport):
 
         return avg_ratings
     
-    
 
 class ReportRegistry:
     def __init__(self):
@@ -67,9 +69,30 @@ class ReportRegistry:
     
     def list_reports(self) -> List[str]:
         return list(self._reports.keys())
-    
+
 
 def setup_reports():
     registry = ReportRegistry()
     registry.register(AverageRatingReport())
     return registry
+
+def parse_arguments():
+    registry = setup_reports()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--files', nargs='+', required=True, help='CSV файлы для обработки')
+    parser.add_argument('--report', required=True, choices=registry.list_reports(), 
+                       help='Вид отчета')
+    parser.add_argument('--name', help='Название отчета')
+    return parser.parse_args()
+
+def main():
+    args = parse_arguments()
+    registry = setup_reports()
+
+    report_generator = registry.get_report(args.report)
+    report = report_generator.generate(args.files)
+
+    output = [(i, brand, rating) for i, (brand, rating) in enumerate(report, 1)]
+    print(tabulate(output, headers=['', 'Brand', 'Rating'], tablefmt="psql"))
+
+main()
